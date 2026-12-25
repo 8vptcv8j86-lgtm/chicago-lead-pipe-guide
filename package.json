@@ -9,7 +9,9 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack && node scripts/migrate.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "prebuild": "node scripts/restore-binaries.mjs",
+    "predev": "node scripts/restore-binaries.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.4",
