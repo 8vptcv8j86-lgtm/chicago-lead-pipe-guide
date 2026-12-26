@@ -1,4 +1,4 @@
-import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { hasRecentDuplicateQuote, insertQuoteRecord, listQuoteRecords } from "@/lib/db";
 import { parseQuote } from "@/lib/quotes";
 import { SITE_URL } from "@/lib/site";
@@ -83,17 +83,28 @@ async function notifyWebhook(payload: {
   const webhookUrl = process.env.LEAD_ALERT_WEBHOOK_URL?.trim();
   if (!webhookUrl) return;
   try {
-    await fetch(webhookUrl, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        event: "quote_request.created",
-        source: "chicago-lead-pipe-guide",
-        receivedAt: new Date().toISOString(),
-        lead: payload,
-      }),
-      signal: AbortSignal.timeout(3000),
+    const rawBody = JSON.stringify({
+      event: "quote_request.created",
+      source: "chicago-lead-pipe-guide",
+      receivedAt: new Date().toISOString(),
+      lead: payload,
     });
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    const signingSecret = process.env.LEAD_ALERT_WEBHOOK_SECRET?.trim();
+    if (signingSecret) {
+      const t = Math.floor(Date.now() / 1000);
+      const v1 = createHmac("sha256", signingSecret).update(`${t}.${rawBody}`).digest("hex");
+      headers["x-clpg-signature"] = `t=${t},v1=${v1}`;
+    }
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers,
+      body: rawBody,
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) {
+      console.error("Lead alert webhook returned non-2xx status:", response.status);
+    }
   } catch (error) {
     console.error("Lead alert webhook failed:", error instanceof Error ? error.message : error);
   }
