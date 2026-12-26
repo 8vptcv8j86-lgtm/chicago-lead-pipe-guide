@@ -17,6 +17,14 @@ export const metadata: Metadata = {
     description,
     url: "/evanston",
     type: "website",
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Chicago Lead Pipe Guide",
+      },
+    ],
   },
 };
 

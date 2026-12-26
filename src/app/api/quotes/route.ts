@@ -169,11 +169,11 @@ export async function POST(request: Request) {
     );
   }
 
-  if (
-    typeof parsed.data.startedAt === "number" &&
-    Date.now() - parsed.data.startedAt >= 0 &&
-    Date.now() - parsed.data.startedAt < MIN_FILL_MS
-  ) {
+  const startedAt = parsed.data.startedAt;
+  const elapsed = typeof startedAt === "number" ? Date.now() - startedAt : Number.NEGATIVE_INFINITY;
+  // Missing, future, or too-fast startedAt values are treated as automated submissions.
+  // A future timestamp used to skip this check, and omitting startedAt skipped it too.
+  if (elapsed < MIN_FILL_MS) {
     pruneAndCheck(invalidHits, ipHash, INVALID_LIMIT, true);
     return Response.json({ error: "Please take a moment to review the form before submitting." }, { status: 400 });
   }
