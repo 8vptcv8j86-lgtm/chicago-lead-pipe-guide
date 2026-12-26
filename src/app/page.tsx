@@ -65,6 +65,15 @@ export default function HomePage() {
             url: SITE_URL,
             description: `${SITE_NAME} — ${SITE_TAGLINE}. Independent homeowner guide to lead water service line replacement in Chicago and Aurora, Illinois.`,
           },
+          {
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: SITE_NAME,
+            url: SITE_URL,
+            logo: `${SITE_URL}/og.jpg`,
+            description:
+              "Independent homeowner guide to lead water service line replacement in Chicago, Aurora, and Illinois municipalities. Not an official government or municipal agency.",
+          },
           faqJsonLd(faqs),
         ]}
       />

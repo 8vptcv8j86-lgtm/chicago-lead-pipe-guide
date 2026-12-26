@@ -110,6 +110,15 @@ export function QuoteForm() {
         focusFirstError(serverErrors);
         return;
       }
+      if (typeof window !== "undefined") {
+        const w = window as Window & {
+          gtag?: (command: string, eventName: string, params?: Record<string, string>) => void;
+        };
+        w.gtag?.("event", "generate_lead", {
+          event_category: "quote_request",
+          service_area: values.city,
+        });
+      }
       setReference(payload.id ?? "");
       setStatus("done");
       setValues(initial);

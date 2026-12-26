@@ -1,5 +1,18 @@
 import type { NextConfig } from "next";
 
+const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+const hasGa4 = Boolean(gaMeasurementId && /^G-[A-Z0-9]+$/i.test(gaMeasurementId));
+
+const scriptSrc = hasGa4
+  ? "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com"
+  : "script-src 'self' 'unsafe-inline'";
+const imgSrc = hasGa4
+  ? "img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com"
+  : "img-src 'self' data:";
+const connectSrc = hasGa4
+  ? "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://www.googletagmanager.com"
+  : "connect-src 'self'";
+
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -9,11 +22,11 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      scriptSrc,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data:",
+      imgSrc,
       "font-src 'self' data:",
-      "connect-src 'self'",
+      connectSrc,
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
