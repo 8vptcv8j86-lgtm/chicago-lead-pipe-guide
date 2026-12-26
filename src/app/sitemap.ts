@@ -7,6 +7,8 @@ const paths = [
   "/check-your-pipe",
   "/chicago-programs",
   "/aurora",
+  "/evanston",
+  "/oak-park",
   "/timeline-financing",
   "/get-quotes",
   "/sources",

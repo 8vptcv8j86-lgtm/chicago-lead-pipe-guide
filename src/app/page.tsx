@@ -182,6 +182,38 @@ export default function HomePage() {
       </section>
 
       <section className="section">
+        <div className="wrap">
+          <h2>Illinois suburb guides</h2>
+          <div className="card-grid">
+            <article className="panel">
+              <h3>Evanston lead pipe guide</h3>
+              <p>
+                The Homeowner-Initiated program, the limited $2,500 private-side reimbursement
+                pilot, and free replacements on designated city project blocks.
+              </p>
+              <Link href="/evanston">Open the Evanston guide</Link>
+            </article>
+            <article className="panel">
+              <h3>Oak Park lead pipe guide</h3>
+              <p>
+                The Village Lead Abatement Program, the paused low-income grant, the 2026 pilot
+                loan, and permits for private-side replacement.
+              </p>
+              <Link href="/oak-park">Open the Oak Park guide</Link>
+            </article>
+            <article className="panel">
+              <h3>Aurora lead pipe guide</h3>
+              <p>
+                Inventory figures, city-side and private-side rules, and what to do if you receive
+                a lead notice.
+              </p>
+              <Link href="/aurora">Open the Aurora guide</Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
         <div className="wrap prose">
           <Faq items={faqs} />
         </div>

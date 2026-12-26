@@ -61,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <div className="banner">
           <div className="wrap">
-            Independent homeowner guide. Not an official City of Chicago or City of Aurora website.
+            Independent homeowner guide. Not an official government or municipal website.
           </div>
         </div>
         <SiteHeader />

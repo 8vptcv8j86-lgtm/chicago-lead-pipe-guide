@@ -4,7 +4,7 @@ import { LINKS } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Sources",
   description:
-    "Public sources used by Chicago Lead Pipe Guide for Chicago and Aurora lead service line costs, programs, and safety steps.",
+    "Public sources used by Chicago Lead Pipe Guide for Chicago, Aurora, Evanston, and Oak Park lead service line costs, programs, and safety steps.",
   alternates: { canonical: "/sources" },
 };
 
@@ -23,6 +23,22 @@ const sources = [
   ["WBEZ, June 26, 2025", LINKS.wbez],
   ["Axios Chicago, August 3, 2026", LINKS.axios],
   ["EPA Protect Your Tap", LINKS.epaTap],
+  ["Illinois EPA lead service line information", LINKS.iepaLsl],
+  ["City of Evanston Lead Service Line Replacement", LINKS.evanstonLslr],
+  ["Evanston Homeowner Initiated LSLR", LINKS.evanstonHomeowner],
+  ["Evanston Private-Side Lead Service Line Replacement Incentive Pilot Program", LINKS.evanstonPilot],
+  ["City of Evanston Lead in Drinking Water", LINKS.evanstonWater],
+  ["Evanston Water Service Information Map", LINKS.evanstonMap],
+  ["Evanston 2026 Annual Water Main Project", LINKS.evanstonWaterMain],
+  ["Evanston Annual LSLR Project", LINKS.evanstonAnnual],
+  ["Evanston Lead Service Line Replacement Plan, April 2026 final draft", LINKS.evanstonPlan],
+  ["Oak Park lead service line replacements", LINKS.oakParkReplacements],
+  ["Oak Park village-wide inventory", LINKS.oakParkInventory],
+  ["Oak Park draft Lead Service Line Replacement Plan, April 2026", LINKS.oakParkPlan],
+  ["Oak Park memo on the replacement plan, April 24, 2026", LINKS.oakParkMemo],
+  ["Oak Park Resolution 26-202, Lead Service Line Replacement Pilot Program", LINKS.oakParkPilot],
+  ["Oak Park Village Board minutes, May 5, 2026", LINKS.oakParkMinutes],
+  ["Oak Park water treatment and testing", LINKS.oakParkTesting],
 ];
 
 export default function SourcesPage() {
