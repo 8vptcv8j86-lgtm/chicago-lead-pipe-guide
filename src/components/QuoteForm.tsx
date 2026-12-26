@@ -316,9 +316,11 @@ export function QuoteForm() {
           onChange={(event) => update("consent", event.target.checked)}
         />
         <label htmlFor="quote-consent">
-          I agree to the <Link href="/privacy">Privacy Policy</Link> and consent to Chicago Lead
-          Pipe Guide storing my request and sharing it with independent licensed Illinois plumbers
-          serving my area.
+          I agree to the <Link href="/terms">Terms of Service</Link> and{" "}
+          <Link href="/privacy">Privacy Policy</Link>. Submitting authorizes Chicago Lead Pipe Guide
+          and independent Illinois plumbing contractors to follow up by phone, text/SMS, or email
+          about this quote request. Consent is not required to buy anything, and I can opt out at
+          any time.
           {errors.consent ? (
             <span id="error-consent" className="field-error" style={{ display: "block" }}>
               {errors.consent}

@@ -11,6 +11,7 @@ const paths = [
   "/get-quotes",
   "/sources",
   "/privacy",
+  "/terms",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

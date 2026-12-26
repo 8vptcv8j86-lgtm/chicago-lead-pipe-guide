@@ -28,6 +28,9 @@ export function SiteFooter() {
             <li>
               <Link href="/privacy">Privacy</Link>
             </li>
+            <li>
+              <Link href="/terms">Terms of Service</Link>
+            </li>
           </ul>
         </div>
         <div>
