@@ -16,6 +16,17 @@ export const metadata: Metadata = {
     title: "Chicago Lead Pipe Guide — Independent Guide for Chicago & Aurora Homeowners",
     description:
       "Independent answers on out-of-pocket lead service line costs, city programs, and the Chicago permit-fee waiver.",
+    type: "website",
+    locale: "en_US",
+    siteName: SITE_NAME,
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Chicago Lead Pipe Guide — Independent guide for Chicago & Aurora homeowners",
+      },
+    ],
   },
 };
 
