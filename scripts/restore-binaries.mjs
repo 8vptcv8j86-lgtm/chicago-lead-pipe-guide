@@ -1,5 +1,6 @@
 // Restores binary assets committed as base64 text (public/og.jpg, src/app/favicon.ico).
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
 
 const assets = [
   ["assets/og.jpg.b64", "public/og.jpg"],
@@ -15,6 +16,7 @@ for (const [src, dest] of assets) {
       current = await readFile(dest);
     } catch {}
     if (current && current.equals(expected)) continue;
+    await mkdir(path.dirname(dest), { recursive: true });
     await writeFile(dest, expected);
     console.log(`restore-binaries: wrote ${dest} (${expected.length} bytes)`);
   } catch (error) {
