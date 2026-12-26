@@ -1,7 +1,11 @@
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 
-const url = process.env.DATABASE_URL?.trim() ?? "";
+const url =
+  process.env.DATABASE_URL_UNPOOLED?.trim() ||
+  process.env.DATABASE_URL?.trim() ||
+  process.env.SUPABASE_DB_URL?.trim() ||
+  "";
 const files = (await readdir("migrations").catch(() => []))
   .filter((f) => f.endsWith(".sql"))
   .sort();
@@ -9,8 +13,12 @@ if (url === "" || files.length === 0) {
   console.log("migrate: nothing to do");
   process.exit(0);
 }
+
+const isLocal = /localhost|127\.0\.0\.1/i.test(url);
 const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url,
+  connectionString: url,
+  connectionTimeoutMillis: 15000,
+  ssl: isLocal ? false : { rejectUnauthorized: false },
 });
 await client.connect();
 try {

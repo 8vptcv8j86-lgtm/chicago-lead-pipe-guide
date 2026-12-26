@@ -161,8 +161,8 @@ export default function HomePage() {
             <article className="panel">
               <h3>Licensed plumber quotes</h3>
               <p>
-                Send a request for Chicago, Aurora, or a nearby suburb. Submitting connects you
-                with independent licensed Illinois plumbers.
+                Send a request for Chicago, Aurora, or a nearby suburb. We review homeowner
+                requests and match them with licensed Illinois plumbers as coverage expands.
               </p>
               <Link href="/get-quotes">Request quotes</Link>
             </article>

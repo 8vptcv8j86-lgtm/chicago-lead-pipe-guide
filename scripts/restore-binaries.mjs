@@ -1,22 +1,24 @@
-// Restores binary assets that were committed as base64 text (public/og.jpg, src/app/favicon.ico).
-// Safe to run repeatedly; skips files that already exist.
-import { readFile, writeFile, access } from "node:fs/promises";
+// Restores binary assets committed as base64 text (public/og.jpg, src/app/favicon.ico).
+import { readFile, writeFile } from "node:fs/promises";
 
 const assets = [
-  ["public/og.jpg.b64", "public/og.jpg"],
-  ["src/app/favicon.ico.b64", "src/app/favicon.ico"],
+  ["assets/og.jpg.b64", "public/og.jpg"],
+  ["assets/favicon.ico.b64", "src/app/favicon.ico"],
 ];
 
 for (const [src, dest] of assets) {
   try {
-    await access(dest);
-    continue;
-  } catch {}
-  try {
-    const b64 = await readFile(src, "utf8");
-    await writeFile(dest, Buffer.from(b64, "base64"));
-    console.log(`restore-binaries: wrote ${dest}`);
+    const b64 = (await readFile(src, "utf8")).trim();
+    const expected = Buffer.from(b64, "base64");
+    let current = null;
+    try {
+      current = await readFile(dest);
+    } catch {}
+    if (current && current.equals(expected)) continue;
+    await writeFile(dest, expected);
+    console.log(`restore-binaries: wrote ${dest} (${expected.length} bytes)`);
   } catch (error) {
-    console.warn(`restore-binaries: could not restore ${dest}: ${error?.message ?? error}`);
+    console.error(`restore-binaries: failed to restore ${dest}: ${error?.message ?? error}`);
+    process.exit(1);
   }
 }

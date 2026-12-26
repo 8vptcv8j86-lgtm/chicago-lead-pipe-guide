@@ -7,7 +7,7 @@
   --line: #d7dee6;
   --paper: #f6f4ef;
   --white: #ffffff;
-  --amber: #b86a1c;
+  --amber: #8f4f10;
   --amber-soft: #f8efe3;
   --teal: #0f6e6a;
   --teal-soft: #e5f3f2;
@@ -481,4 +481,27 @@ input[type="radio"] {
   .site-nav.open { display: flex; }
 
   .header-row { position: relative; }
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 1rem 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.consent-row input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+  accent-color: var(--teal);
+}
+
+.estimator-note {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--slate);
 }

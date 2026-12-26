@@ -34,8 +34,8 @@ function estimate(city: City, income: Income, situation: Situation): Result {
         cost: "The City of Aurora says it typically costs a homeowner $4,000–$6,000 to replace the portion on private property. After that work, the city says it will replace the section from the shut-off valve to the water main within 30 days at its own expense, weather permitting.",
         path: "This is a homeowner-paid private-side job, not Chicago’s permit-fee waiver. Aurora’s pages say the homeowner owns the service line to the water main, and the city still replaces the street side after a completed private-side replacement.",
         next: "Get a written quote from an Illinois-licensed plumber for the private portion only, and notify the city before work starts.",
-        href: "/get-quotes",
-        hrefLabel: "Request a licensed plumber quote",
+        href: "/aurora",
+        hrefLabel: "Read the Aurora guide",
       };
     }
     return {
@@ -124,36 +124,46 @@ export function Estimator() {
             Aurora
           </label>
         </fieldset>
-        <fieldset>
-          <legend>Household income path</legend>
-          <label>
-            <input
-              type="radio"
-              name="income"
-              checked={income === "below"}
-              onChange={() => setIncome("below")}
-            />
-            May be under Chicago’s 80% AMI limit
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="income"
-              checked={income === "above"}
-              onChange={() => setIncome("above")}
-            />
-            Above that limit, or not applying
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="income"
-              checked={income === "unsure"}
-              onChange={() => setIncome("unsure")}
-            />
-            Not sure
-          </label>
-        </fieldset>
+        {city === "chicago" ? (
+          <fieldset>
+            <legend>Household income path</legend>
+            <label>
+              <input
+                type="radio"
+                name="income"
+                checked={income === "below"}
+                onChange={() => setIncome("below")}
+              />
+              May be under Chicago’s 80% AMI limit
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="income"
+                checked={income === "above"}
+                onChange={() => setIncome("above")}
+              />
+              Above that limit, or not applying
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="income"
+                checked={income === "unsure"}
+                onChange={() => setIncome("unsure")}
+              />
+              Not sure
+            </label>
+          </fieldset>
+        ) : (
+          <fieldset>
+            <legend>Income rules</legend>
+            <p className="estimator-note">
+              Aurora’s city replacement program is not income-based. Choose your situation below to
+              see the Aurora path.
+            </p>
+          </fieldset>
+        )}
         <fieldset>
           <legend>What is happening now?</legend>
           <label>

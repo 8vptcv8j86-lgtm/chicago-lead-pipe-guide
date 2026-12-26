@@ -1,7 +1,14 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { CITIES, INTERESTS, PIPE_STATUSES, type QuoteErrors } from "@/lib/quotes";
+import Link from "next/link";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import {
+  CITIES,
+  INTERESTS,
+  PIPE_STATUSES,
+  parseQuote,
+  type QuoteErrors,
+} from "@/lib/quotes";
 
 const initial = {
   city: "Chicago",
@@ -12,8 +19,21 @@ const initial = {
   email: "",
   phone: "",
   notes: "",
+  consent: false,
   website: "",
 };
+
+const FIELD_ORDER: (keyof QuoteErrors)[] = [
+  "city",
+  "zip",
+  "pipeStatus",
+  "interest",
+  "name",
+  "email",
+  "phone",
+  "notes",
+  "consent",
+];
 
 export function QuoteForm() {
   const [values, setValues] = useState(initial);
@@ -21,21 +41,60 @@ export function QuoteForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [reference, setReference] = useState("");
   const [message, setMessage] = useState("");
+  const startedAtRef = useRef<number>(0);
+  const confirmHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  function update(name: keyof typeof initial, value: string) {
+  useEffect(() => {
+    startedAtRef.current = Date.now();
+  }, []);
+
+  useEffect(() => {
+    if (status === "done") {
+      confirmHeadingRef.current?.focus();
+    }
+  }, [status]);
+
+  function update<K extends keyof typeof initial>(name: K, value: (typeof initial)[K]) {
     setValues((current) => ({ ...current, [name]: value }));
+    if (errors[name]) {
+      setErrors((current) => {
+        const next = { ...current };
+        delete next[name];
+        return next;
+      });
+    }
+  }
+
+  function focusFirstError(fieldErrors: QuoteErrors) {
+    for (const field of FIELD_ORDER) {
+      if (fieldErrors[field]) {
+        const el = document.getElementById(`quote-${field}`);
+        el?.focus();
+        break;
+      }
+    }
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("sending");
     setMessage("");
+
+    const clientCheck = parseQuote({ ...values, startedAt: startedAtRef.current });
+    if (!clientCheck.data) {
+      setErrors(clientCheck.errors);
+      setStatus("error");
+      setMessage("Check the highlighted fields and try again.");
+      focusFirstError(clientCheck.errors);
+      return;
+    }
+
+    setStatus("sending");
     setErrors({});
     try {
       const response = await fetch("/api/quotes", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, startedAt: startedAtRef.current }),
       });
       const payload = (await response.json()) as {
         ok?: boolean;
@@ -44,14 +103,17 @@ export function QuoteForm() {
         error?: string;
       };
       if (!response.ok) {
-        setErrors(payload.errors ?? {});
+        const serverErrors = payload.errors ?? {};
+        setErrors(serverErrors);
         setStatus("error");
         setMessage(payload.error ?? "Check the highlighted fields and try again.");
+        focusFirstError(serverErrors);
         return;
       }
       setReference(payload.id ?? "");
       setStatus("done");
       setValues(initial);
+      startedAtRef.current = Date.now();
     } catch {
       setStatus("error");
       setMessage("The request could not be sent. Try again in a moment.");
@@ -61,10 +123,13 @@ export function QuoteForm() {
   if (status === "done") {
     return (
       <div className="confirm" role="status">
-        <h2>Request received</h2>
+        <h2 ref={confirmHeadingRef} tabIndex={-1}>
+          Request received
+        </h2>
         <p>
-          Your request was saved. Independent licensed Illinois plumbers may contact you about this
-          project. Response times vary, and a request does not guarantee a quote.
+          Chicago Lead Pipe Guide has recorded your project details. We review requests and match
+          homeowners with independent licensed Illinois plumbers as contractor coverage expands in
+          your area. Response times vary, and submitting a request does not guarantee a quote.
         </p>
         {reference ? (
           <p>
@@ -81,99 +146,192 @@ export function QuoteForm() {
   return (
     <form className="quote-form" onSubmit={onSubmit} noValidate>
       <p className="disclosure">
-        Submitting this form connects you with independent licensed Illinois plumbers. This site is
-        not a city agency and not a plumbing contractor. Your contact details are stored so the
-        request can be matched. They are not published on this site.
+        Chicago Lead Pipe Guide is an independent homeowner guide—not a city agency and not a
+        plumbing contractor. We store your request privately so we can match you with independent
+        licensed Illinois plumbers serving your area as coverage expands. Your details are never
+        published on this site.
       </p>
       <div className="form-grid">
-        <label>
+        <label htmlFor="quote-city">
           City
-          <select value={values.city} onChange={(event) => update("city", event.target.value)}>
+          <select
+            id="quote-city"
+            name="city"
+            value={values.city}
+            aria-invalid={Boolean(errors.city)}
+            aria-describedby={errors.city ? "error-city" : undefined}
+            onChange={(event) => update("city", event.target.value)}
+          >
             {CITIES.map((city) => (
               <option key={city}>{city}</option>
             ))}
           </select>
-          {errors.city ? <span className="field-error">{errors.city}</span> : null}
+          {errors.city ? (
+            <span id="error-city" className="field-error">
+              {errors.city}
+            </span>
+          ) : null}
         </label>
-        <label>
+        <label htmlFor="quote-zip">
           ZIP code
           <input
+            id="quote-zip"
+            name="zip"
             inputMode="numeric"
             autoComplete="postal-code"
             value={values.zip}
+            aria-invalid={Boolean(errors.zip)}
+            aria-describedby={errors.zip ? "error-zip" : undefined}
             onChange={(event) => update("zip", event.target.value)}
             maxLength={5}
+            placeholder="60601"
           />
-          {errors.zip ? <span className="field-error">{errors.zip}</span> : null}
+          {errors.zip ? (
+            <span id="error-zip" className="field-error">
+              {errors.zip}
+            </span>
+          ) : null}
         </label>
-        <label>
+        <label htmlFor="quote-pipeStatus">
           Pipe status
           <select
+            id="quote-pipeStatus"
+            name="pipeStatus"
             value={values.pipeStatus}
+            aria-invalid={Boolean(errors.pipeStatus)}
+            aria-describedby={errors.pipeStatus ? "error-pipeStatus" : undefined}
             onChange={(event) => update("pipeStatus", event.target.value)}
           >
             {PIPE_STATUSES.map((statusOption) => (
               <option key={statusOption}>{statusOption}</option>
             ))}
           </select>
-          {errors.pipeStatus ? <span className="field-error">{errors.pipeStatus}</span> : null}
+          {errors.pipeStatus ? (
+            <span id="error-pipeStatus" className="field-error">
+              {errors.pipeStatus}
+            </span>
+          ) : null}
         </label>
-        <label>
+        <label htmlFor="quote-interest">
           Interest
           <select
+            id="quote-interest"
+            name="interest"
             value={values.interest}
+            aria-invalid={Boolean(errors.interest)}
+            aria-describedby={errors.interest ? "error-interest" : undefined}
             onChange={(event) => update("interest", event.target.value)}
           >
             {INTERESTS.map((interest) => (
               <option key={interest}>{interest}</option>
             ))}
           </select>
-          {errors.interest ? <span className="field-error">{errors.interest}</span> : null}
+          {errors.interest ? (
+            <span id="error-interest" className="field-error">
+              {errors.interest}
+            </span>
+          ) : null}
         </label>
-        <label>
+        <label htmlFor="quote-name">
           Name
           <input
+            id="quote-name"
+            name="name"
             autoComplete="name"
             value={values.name}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "error-name" : undefined}
             onChange={(event) => update("name", event.target.value)}
           />
-          {errors.name ? <span className="field-error">{errors.name}</span> : null}
+          {errors.name ? (
+            <span id="error-name" className="field-error">
+              {errors.name}
+            </span>
+          ) : null}
         </label>
-        <label>
+        <label htmlFor="quote-email">
           Email
           <input
+            id="quote-email"
+            name="email"
             type="email"
             autoComplete="email"
             value={values.email}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "error-email" : undefined}
             onChange={(event) => update("email", event.target.value)}
           />
-          {errors.email ? <span className="field-error">{errors.email}</span> : null}
+          {errors.email ? (
+            <span id="error-email" className="field-error">
+              {errors.email}
+            </span>
+          ) : null}
         </label>
-        <label className="full">
+        <label htmlFor="quote-phone" className="full">
           Phone
           <input
+            id="quote-phone"
+            name="phone"
             type="tel"
             autoComplete="tel"
+            placeholder="(312) 555-0199"
             value={values.phone}
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "error-phone" : undefined}
             onChange={(event) => update("phone", event.target.value)}
           />
-          {errors.phone ? <span className="field-error">{errors.phone}</span> : null}
+          {errors.phone ? (
+            <span id="error-phone" className="field-error">
+              {errors.phone}
+            </span>
+          ) : null}
         </label>
-        <label className="full">
+        <label htmlFor="quote-notes" className="full">
           Notes
           <textarea
+            id="quote-notes"
+            name="notes"
             rows={4}
             value={values.notes}
+            aria-invalid={Boolean(errors.notes)}
+            aria-describedby={errors.notes ? "error-notes" : undefined}
             onChange={(event) => update("notes", event.target.value)}
             maxLength={2000}
           />
-          {errors.notes ? <span className="field-error">{errors.notes}</span> : null}
+          {errors.notes ? (
+            <span id="error-notes" className="field-error">
+              {errors.notes}
+            </span>
+          ) : null}
+        </label>
+      </div>
+      <div className="consent-row">
+        <input
+          id="quote-consent"
+          name="consent"
+          type="checkbox"
+          checked={values.consent}
+          aria-invalid={Boolean(errors.consent)}
+          aria-describedby={errors.consent ? "error-consent" : undefined}
+          onChange={(event) => update("consent", event.target.checked)}
+        />
+        <label htmlFor="quote-consent">
+          I agree to the <Link href="/privacy">Privacy Policy</Link> and consent to Chicago Lead
+          Pipe Guide storing my request and sharing it with independent licensed Illinois plumbers
+          serving my area.
+          {errors.consent ? (
+            <span id="error-consent" className="field-error" style={{ display: "block" }}>
+              {errors.consent}
+            </span>
+          ) : null}
         </label>
       </div>
       <div className="hp" aria-hidden="true">
-        <label>
+        <label htmlFor="quote-website">
           Website
           <input
+            id="quote-website"
+            name="website"
             tabIndex={-1}
             autoComplete="off"
             value={values.website}
@@ -187,7 +345,7 @@ export function QuoteForm() {
         </p>
       ) : null}
       <button className="button" type="submit" disabled={status === "sending"}>
-        {status === "sending" ? "Sending…" : "Request licensed plumber quotes"}
+        {status === "sending" ? "Sending…" : "Submit quote request"}
       </button>
     </form>
   );

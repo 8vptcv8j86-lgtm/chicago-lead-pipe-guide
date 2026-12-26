@@ -32,14 +32,22 @@ export const metadata: Metadata = {
       "Independent answers for Chicago and Aurora homeowners on lead service line costs, city programs, and licensed plumber quotes.",
     type: "website",
     locale: "en_US",
-    url: SITE_URL,
     siteName: SITE_NAME,
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Chicago Lead Pipe Guide — Independent guide for Chicago & Aurora homeowners",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
       "Independent guide for Chicago and Aurora homeowners on lead service line replacement.",
+    images: ["/og.jpg"],
   },
   robots: { index: true, follow: true },
 };
@@ -47,16 +55,6 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <head>
-        <meta property="og:title" content="Chicago Lead Pipe Guide" />
-        <meta property="og:url" content="https://chicagoleadpipeguide.com" />
-        <meta property="og:site_name" content="Chicago Lead Pipe Guide" />
-        <meta property="og:image" content="/og.jpg" />
-        <meta property="og:image:type" content="image/jpeg" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta name="twitter:card" content="summary_large_image" />
-      </head>
       <body className={`${sans.variable} ${serif.variable}`}>
         <a className="skip-link" href="#content">
           Skip to content

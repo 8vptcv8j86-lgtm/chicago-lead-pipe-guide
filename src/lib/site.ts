@@ -1,6 +1,8 @@
 export const SITE_NAME = "Chicago Lead Pipe Guide";
 export const SITE_TAGLINE = "Independent Guide for Chicago & Aurora Homeowners";
-export const SITE_URL = "https://chicagoleadpipeguide.com";
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://chicago-lead-pipe-guide.vercel.app"
+).replace(/\/+$/, "");
 
 export function canonicalUrl(path: string): string {
   if (path === "/") return SITE_URL;
